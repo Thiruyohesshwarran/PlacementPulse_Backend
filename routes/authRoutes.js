@@ -6,8 +6,8 @@ const { protect } = require('../middleware/authMiddleware');
 const passport = require('passport');
 const normalizeOrigin = (url) => (typeof url === 'string' ? url.trim().replace(/\/$/, '') : '');
 // Local fallback (disabled for deployment-first flow):
-const defaultClientUrl = 'http://localhost:5173';
-// const defaultClientUrl = 'https://placement-pulse-bo3k.vercel.app';
+// const defaultClientUrl = 'http://localhost:5173';
+const defaultClientUrl = 'https://placement-pulse-bo3k.vercel.app';
 const clientUrl = normalizeOrigin(process.env.CLIENT_URL) || defaultClientUrl;
 
 router.post('/register', registerUser);
