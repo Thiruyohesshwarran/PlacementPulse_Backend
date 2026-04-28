@@ -13,9 +13,19 @@ require('./passport-setup');
 
 const app = express();
 
+const normalizeOrigin = (url) => (typeof url === 'string' ? url.trim().replace(/\/$/, '') : '');
+// Local fallback (disabled for deployment-first flow):
+const defaultClientUrl = 'http://localhost:5173';
+// const defaultClientUrl = 'https://placement-pulse-bo3k.vercel.app';
+const clientUrl = normalizeOrigin(process.env.CLIENT_URL) || defaultClientUrl;
+
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
+
 // Middleware
 app.use(cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: clientUrl,
     credentials: true,
 }));
 app.use(express.json());
@@ -31,6 +41,7 @@ app.use(
         cookie: {
             secure: process.env.NODE_ENV === 'production',
             httpOnly: true,
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 24 * 60 * 60 * 1000, // 1 day
         },
     })

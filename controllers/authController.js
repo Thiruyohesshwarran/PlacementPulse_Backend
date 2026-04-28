@@ -1,6 +1,12 @@
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 
+const normalizeOrigin = (url) => (typeof url === 'string' ? url.trim().replace(/\/$/, '') : '');
+// Local fallback (disabled for deployment-first flow):
+const defaultClientUrl = 'http://localhost:5173';
+// const defaultClientUrl = 'https://placement-pulse-bo3k.vercel.app';
+const clientUrl = normalizeOrigin(process.env.CLIENT_URL) || defaultClientUrl;
+
 
 const buildAuthResponse = (user) => ({
     _id: user._id,
@@ -61,7 +67,8 @@ const googleAuthUser = async (req, res) => {
         const user = req.user; // Passport puts the user here after successful auth
 
         if (!user) {
-            return res.redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/login?error=auth_failed`);
+            console.warn('Google auth callback missing user, redirecting to:', `${clientUrl}/login?error=auth_failed`);
+            return res.redirect(`${clientUrl}/login?error=auth_failed`);
         }
 
         const token = generateToken(user._id);
@@ -70,15 +77,17 @@ const googleAuthUser = async (req, res) => {
         res.cookie('token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
             maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
         });
 
         // Redirect to frontend success page
-        res.redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/auth-success`);
+        console.info('Google auth success redirecting to:', `${clientUrl}/auth-success`);
+        res.redirect(`${clientUrl}/auth-success`);
     } catch (error) {
         console.error('GOOGLE REDIRECT ERROR:', error.message);
-        res.redirect(`${process.env.CLIENT_URL || 'http://localhost:5173'}/login?error=server_error`);
+        console.warn('Google auth error redirecting to:', `${clientUrl}/login?error=server_error`);
+        res.redirect(`${clientUrl}/login?error=server_error`);
     }
 };
 
