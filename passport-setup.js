@@ -15,12 +15,17 @@ passport.deserializeUser(async (id, done) => {
     }
 });
 
+const defaultCallbackUrl = 'https://placementpulse-backend.onrender.com/api/auth/google/callback';
+const resolvedCallbackUrl = process.env.CALLBACK_URL || defaultCallbackUrl;
+
+console.log('GoogleStrategy initialized with callback URL:', resolvedCallbackUrl);
+
 passport.use(
     new GoogleStrategy(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: process.env.CALLBACK_URL,
+            callbackURL: resolvedCallbackUrl,
             passReqToCallback: true,
         },
         async (req, accessToken, refreshToken, profile, done) => {

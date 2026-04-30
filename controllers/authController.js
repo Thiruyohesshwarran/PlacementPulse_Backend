@@ -73,17 +73,10 @@ const googleAuthUser = async (req, res) => {
 
         const token = generateToken(user._id);
 
-        // Set cookie similar to reference project
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-            maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-        });
-
-        // Redirect to frontend success page
+        // Redirect to frontend success page with token in URL
+        // This avoids third-party cookie blocking issues in modern browsers
         console.info('Google auth success redirecting to:', `${clientUrl}/auth-success`);
-        res.redirect(`${clientUrl}/auth-success`);
+        res.redirect(`${clientUrl}/auth-success?token=${token}`);
     } catch (error) {
         console.error('GOOGLE REDIRECT ERROR:', error.message);
         console.warn('Google auth error redirecting to:', `${clientUrl}/login?error=server_error`);
